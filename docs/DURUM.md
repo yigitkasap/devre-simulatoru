@@ -1,6 +1,6 @@
 # Durum ve giriş notu (yeni oturum buradan başlasın)
 
-Son güncelleme: 30 Kasım 2026, main `d3e0956` (canlıda).
+Son güncelleme: 8 Aralık 2026, main `891f4ad` (canlıda).
 
 Bu dosya, depoyu baştan okumadan çalışmaya devam etmek içindir. Ayrıntı gerekince aşağıdaki "Nereye bakılır" tablosundaki dosyanın yalnızca ilgili bölümünü okuyun. `docs/KARARLAR.md` yaklaşık 3.900 satırdır, bütünüyle okumayın; `grep -n "^## \|^### "` ile başlıklarını bulun.
 
@@ -89,7 +89,7 @@ Bu araçlar oturumların geçici klasörlerinden kurtarıldı. Depoya bağımlı
 - `kablo-duzen` (249852f): Tıklanan kablo parçası silinir. Kablonun ucu sürüklenip bir bacağa, başka bir kablonun ucuna ya da ortasına bağlanır. Ucu ucuna değen kablolar birleşir. Her işlem tek adımda geri alınır.
 - `sunum-turu` ve `tablo-birim` de main'de.
 
-**Dalda bekleyen (main'e alınmadı)**
+**8 Aralık 2026: main `891f4ad` canlıda**
 - `telefon-menu-osiloskop` (7 Aralık): telefonda devrenin adının yanına menü oku eklendi; ada dokununca açılan devre sayfası (yeni, aç, indir, şemayı indir, paylaş, görev, karta aktar) artık fark ediliyor. ios-kontrol'e bir madde eklendi.
   - Föy denetimi: Deney 8'de osiloskop var (2. adım) ve örnekte şemada da 3B'de de zaten duruyor. Deney 9'da föy osiloskop istemiyor (yalnızca sinyal jeneratörü ve LED); eklenmedi.
 
