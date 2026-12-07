@@ -89,6 +89,10 @@ Bu araçlar oturumların geçici klasörlerinden kurtarıldı. Depoya bağımlı
 - `kablo-duzen` (249852f): Tıklanan kablo parçası silinir. Kablonun ucu sürüklenip bir bacağa, başka bir kablonun ucuna ya da ortasına bağlanır. Ucu ucuna değen kablolar birleşir. Her işlem tek adımda geri alınır.
 - `sunum-turu` ve `tablo-birim` de main'de.
 
+**Dalda bekleyen (main'e alınmadı)**
+- `telefon-menu-osiloskop` (7 Aralık): telefonda devrenin adının yanına menü oku eklendi; ada dokununca açılan devre sayfası (yeni, aç, indir, şemayı indir, paylaş, görev, karta aktar) artık fark ediliyor. ios-kontrol'e bir madde eklendi.
+  - Föy denetimi: Deney 8'de osiloskop var (2. adım) ve örnekte şemada da 3B'de de zaten duruyor. Deney 9'da föy osiloskop istemiyor (yalnızca sinyal jeneratörü ve LED); eklenmedi.
+
 **Açık konular**
 - Kablo düzenleme gerçek bir iPhone'da denenmedi.
 - Kablo birleşince kablo kimliği değişir; analizde o kabloya bağlı iz kaybolabilir. Bu durum denenmedi.

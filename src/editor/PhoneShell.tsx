@@ -58,7 +58,11 @@ export function PhoneHeader(props: PhoneHeaderProps) {
           aria-label={tr.phone.circuitButton(props.title, line)}
           className="flex h-11 min-w-0 flex-1 flex-col justify-center rounded-md px-1.5 text-left leading-[1.2] active:bg-panel-2"
         >
-          <span className="truncate text-[15px] font-semibold">{props.title}</span>
+          {/* Ok, adın bir menü açtığını gösterir (masaüstündeki "Devrem ▾" gibi): yeni, aç, indir, paylaş, görev, karta aktar. */}
+          <span className="flex min-w-0 items-center gap-0.5">
+            <span className="truncate text-[15px] font-semibold">{props.title}</span>
+            <Icon name="chevronDown" className={`h-4 w-4 shrink-0 ${props.circuitOpen ? 'text-accent-ink' : 'text-muted'}`} />
+          </span>
           <span className={`flex min-w-0 items-center gap-1.5 text-label ${tone}`}>
             {status === 'running' && <i className="block h-1.5 w-1.5 shrink-0 rounded-full bg-ok" aria-hidden="true" />}
             <span className="truncate tabular">{line}</span>

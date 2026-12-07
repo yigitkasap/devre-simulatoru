@@ -3911,6 +3911,13 @@ try {
   // --- Arayüz v4 düzeltmeleri (telefon): gerilim çipi, Daha fazla'nın adı, alt sayfaların boyu, bildirim, kısayollar ---
   {
     const { page } = await phone();
+    // Devrenin adının yanındaki ok: adın bir menü (devre sayfası) açtığı görünür; düğme 44 px, ok adın sağında.
+    const nameMenu = await page.locator('header').getByRole('button', { name: /: devre sayfası$/ }).evaluate((b) => {
+      const r = b.getBoundingClientRect(); const ok = b.querySelector('svg')?.getBoundingClientRect(); const ad = b.querySelector('span span')?.getBoundingClientRect();
+      return { h: r.height, ok: ok ? ok.width : 0, sagda: !!ok && !!ad && ok.left >= ad.right - 0.5 && ok.right <= r.right + 0.5 };
+    });
+    check('arayüz v4 düzeltmeleri (telefon 390): devrenin adının yanında menü oku (ad düğmesi ≥ 44 px, ok adın sağında ve düğmenin içinde)',
+      nameMenu.h >= 43.5 && nameMenu.ok >= 14 && nameMenu.sagda, `düğme ${Math.round(nameMenu.h)} px · ok ${Math.round(nameMenu.ok)} px`);
     // 4. "Örnek yüklendi. · Geri al" 390 px'te tek satır (genişlik içeriğe göre; eskiden ekranın yarısında kırılıyordu).
     // Satırlar yazının parçalarının üst kenarından sayılır (yazı birkaç düğümde olabilir: "±" ve değer).
     await openExample(page, 'RC dolma');
