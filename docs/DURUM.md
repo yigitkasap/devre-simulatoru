@@ -8,7 +8,7 @@ Bu dosya, depoyu baştan okumadan çalışmaya devam etmek içindir. Ayrıntı g
 
 - **Ne:** Türkçe, tarayıcıda çalışan eğitsel devre simülatörü. Akdeniz Üniversitesi Fizik Bölümü 2. sınıf Elektronik Laboratuvarı föyünün 9 deneyi için yapıldı.
 - **Canlı adres:** https://yigitkasap.github.io/devre-simulatoru/
-- **Depo:** `yigitkasap/devre-simulatoru` (herkese açık). Yerel klon: `C:\dev\devre-modeller`.
+- **Depo:** `yigitkasap/devre-simulatoru` (herkese açık). Yerel klon: `C:\dev\devre\modeller`.
 - **Yığın:** Astro 6, React 19, TypeScript, Tailwind, three.js (3B tezgâh), avr8js (Arduino), vitest.
   - Çözücü kendi MNA motorudur (`src/sim`): yamuk kuralı, uyarlanır adım, Newton.
   - Modeller ngspice ile karşılaştırılmıştır.
@@ -69,7 +69,7 @@ Bu dosya, depoyu baştan okumadan çalışmaya devam etmek içindir. Ayrıntı g
 Bu araçlar oturumların geçici klasörlerinden kurtarıldı. Depoya bağımlılık eklemezler.
 
 - **`ios-bolum.py`:** ios-kontrol'ün yalnızca başlığında verilen sözcükler geçen bölümlerini koşan, dayanıklı bir kopyasını üretir.
-  - Üret: `python -I scripts/araclar/ios-bolum.py C:/dev/devre-modeller <çıktı>.mjs "sözcük"`
+  - Üret: `python -I scripts/araclar/ios-bolum.py C:/dev/devre/modeller <çıktı>.mjs "sözcük"`
   - Çıktıyı depo köküne kopyalayıp `node zz.mjs http://localhost:PORT/devre-simulatoru/` ile koşun; bitince silin.
   - `IOS_CPU=4` ile 4 kat yavaş koşar.
 - **`bolum-denet.py`:** Seçilen bölümlerin bütün satırları kopyada var mı, denetler.
@@ -98,6 +98,6 @@ Bu araçlar oturumların geçici klasörlerinden kurtarıldı. Depoya bağımlı
 - Kablo birleşince kablo kimliği değişir; analizde o kabloya bağlı iz kaybolabilir. Bu durum denenmedi.
 - Tam ios-kontrol'de baraj klavye maddeleri ara sıra zamanlama yüzünden kalıyor (su %95 yerine %96).
 - Sunum (19 Kasım) geçti, kod dondurma bitti.
-  - Çevrimdışı yedekler `C:\dev\devre-sunum` (911718d) ve `C:\dev\devre-sunum-eski` (be97340); bu klasörlere dokunulmaz.
+  - Çevrimdışı yedekler `C:\dev\devre\sunum` (911718d) ve `C:\dev\devre\sunum-eski` (be97340); bu klasörlere dokunulmaz.
 
 **Fikir listesi:** Sırada ne eklenebileceğine dair araştırma raporu depoda değil, kullanıcının bilgisayarında: `~/reports/Devre simülatörü için yeni özellikler.md`. Föy PDF'i de aynı klasörde.
