@@ -2903,7 +2903,7 @@ beş örnekte, ios-kontrol'de bakılıyordu). ios-kontrol'e canlı sahnede kablo
   (0,5–4,4 mA) 0,45–0,56 V'tur; model Vishay veri sayfasının tipik eğrisine uydurulmuştur (10 mA'de 0,60 V, 100 mA'de
   0,72 V). Ders kitabındaki "0,6–0,8 V" 10 mA ve üstü içindir; model değiştirilmedi (föy kartlarındaki bütün sayılar
   bu modele bağlı).
-- **Çevrimdışı yedek:** `C:\dev\devre\sunum` (depoda değil): derleme, bağımlılıksız yerel sunucu (`sunucu.mjs`;
+- **Çevrimdışı yedek:** `C:\dev\claude\okul\devre\sunum` (depoda değil): derleme, bağımlılıksız yerel sunucu (`sunucu.mjs`;
   Node yoksa `sunucu.ps1`) ve çift tıklanan `Devre-Simulatoru.bat`. Derlemede dış kaynak çağrısı yok (yazı tipleri
   ve wasm yerel).
 
