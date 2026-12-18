@@ -23,7 +23,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'docs', 'readme');
-const PW = process.env.PLAYWRIGHT_CORE ?? 'C:/dev/thejarrus-site/node_modules/playwright-core/index.mjs';
+const PW = process.env.PLAYWRIGHT_CORE ?? 'C:/dev/claude/thejarrus-site/node_modules/playwright-core/index.mjs';
 const { chromium } = await import(pathToFileURL(PW).href);
 let sharp;
 try {

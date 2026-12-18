@@ -1,6 +1,6 @@
 // Çevrimdışı deneme: localhost dışındaki bütün istekler kesilir. node cevrimdisi.mjs <port>
 import { pathToFileURL } from 'node:url';
-const { chromium } = await import(pathToFileURL('C:/dev/thejarrus-site/node_modules/playwright-core/index.mjs').href);
+const { chromium } = await import(pathToFileURL('C:/dev/claude/thejarrus-site/node_modules/playwright-core/index.mjs').href);
 const port = process.argv[2];
 const base = `http://localhost:${port}/devre-simulatoru/`;
 const browser = await chromium.launch({ channel: 'msedge' });

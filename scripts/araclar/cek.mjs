@@ -1,7 +1,7 @@
 // Sunum turu: her adımın ekran görüntüsü + denetim. node cek.mjs <url> <çıktı klasörü>
 import { mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-const { chromium } = await import(pathToFileURL('C:/dev/thejarrus-site/node_modules/playwright-core/index.mjs').href);
+const { chromium } = await import(pathToFileURL('C:/dev/claude/thejarrus-site/node_modules/playwright-core/index.mjs').href);
 const [url, out] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: 'msedge' });

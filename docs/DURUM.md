@@ -22,7 +22,7 @@ Bu dosya, depoyu baştan okumadan çalışmaya devam etmek içindir. Ayrıntı g
 | Birim testleri | `npm test` (yaklaşık 2.230 test, 30 sn) |
 | Dokunmatik ve iOS kontrol listesi | `npm run ios-kontrol -- http://localhost:PORT/devre-simulatoru/` |
 
-- `ios-kontrol` yaklaşık 535 maddedir, Edge'i playwright-core ile sürer. playwright-core `C:/dev/thejarrus-site/node_modules` içinden alınır; o klasörü silmeyin.
+- `ios-kontrol` yaklaşık 535 maddedir, Edge'i playwright-core ile sürer. playwright-core `C:/dev/claude/thejarrus-site/node_modules` içinden alınır; o klasörü silmeyin.
 - **Yayın:** main'e push edilince GitHub Actions (`.github/workflows/deploy.yml`) siteyi Pages'e yükler. `gh run list --branch main` ile izlenir.
 
 ## Çalışma kuralları (kullanıcının kararları)

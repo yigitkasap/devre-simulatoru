@@ -3,7 +3,7 @@
 // node kayit.mjs <klasör>
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-const { chromium } = await import(pathToFileURL('C:/dev/thejarrus-site/node_modules/playwright-core/index.mjs').href);
+const { chromium } = await import(pathToFileURL('C:/dev/claude/thejarrus-site/node_modules/playwright-core/index.mjs').href);
 const DIR = process.argv[2];
 mkdirSync(`${DIR}/kare`, { recursive: true });
 const URL0 = 'https://yigitkasap.github.io/devre-simulatoru/';

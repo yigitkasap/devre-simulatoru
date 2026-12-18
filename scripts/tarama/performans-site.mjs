@@ -20,7 +20,7 @@ import { gzipSync } from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const PW = process.env.PLAYWRIGHT_CORE ?? 'C:/dev/thejarrus-site/node_modules/playwright-core/index.mjs';
+const PW = process.env.PLAYWRIGHT_CORE ?? 'C:/dev/claude/thejarrus-site/node_modules/playwright-core/index.mjs';
 const { chromium } = await import(pathToFileURL(PW).href);
 const BASE = process.argv[2] ?? 'http://localhost:4322/devre-simulatoru/';
 const OUT = process.argv[3] ?? 'tarama-performans';
