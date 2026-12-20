@@ -20,7 +20,8 @@
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-1d2733?style=flat-square&logo=typescript&logoColor=3178c6">
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-3B-1d2733?style=flat-square&logo=threedotjs&logoColor=white">
   <img alt="Dil: Türkçe" src="https://img.shields.io/badge/dil-T%C3%BCrk%C3%A7e-f05a28?style=flat-square">
-  <a href="LICENSE"><img alt="Lisans: MIT" src="https://img.shields.io/badge/lisans-MIT-1d2733?style=flat-square"></a>
+  <a href="LICENSE"><img alt="Kod lisansı: AGPL-3.0" src="https://img.shields.io/badge/kod-AGPL--3.0-1d2733?style=flat-square"></a>
+  <a href="LICENSE-icerik.md"><img alt="İçerik lisansı: CC BY-SA 4.0" src="https://img.shields.io/badge/i%C3%A7erik-CC%20BY--SA%204.0-1d2733?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -187,8 +188,15 @@ Projeyi faydalı bulduysan bir yıldız bırakman başkalarının da bulmasına 
 
 ## Lisans ve teşekkür
 
-Kod [MIT lisansı](LICENSE) ile yayımlanır: kullanabilir, değiştirebilir ve dağıtabilirsin; lisans
-metnini ve telif satırını koruman yeterli.
+Bu proje herkesin yararına açık paylaşılır: alıp kullanabilir ve geliştirebilirsin, ama geliştirdiğini
+dağıtırsan ya da yayımlarsan aynı şartlarla açık paylaşmak zorundasın.
+
+- **Kod: [GNU AGPL-3.0](LICENSE).** Kullanabilir, değiştirebilir, dağıtabilirsin. Değiştirdiğin sürümü
+  dağıtırsan **ya da bir web sitesinde çalıştırıp başkalarına kullandırırsan**, kaynak kodunu da AGPL-3.0
+  ile açmak zorundasın.
+- **İçerik: [CC BY-SA 4.0](LICENSE-icerik.md).** README ve `docs/` metinleri, ekran görüntüleri ve örnek
+  devre açıklamaları; atıf yaparak kullanabilir, türettiğini paylaşırsan CC BY-SA 4.0 ile paylaşırsın.
+- 20 Aralık 2026'dan önce MIT lisansıyla alınmış kopyalar MIT olarak kalır.
 
 Akdeniz Üniversitesi logosu ve laboratuvar föyünden alınan içerik ilgili sahiplerine aittir; kodun
 lisansının kapsamında değildir (ayrıntı: [NOTICE.md](NOTICE.md)). Kod sıfırdan yazıldı; başka bir

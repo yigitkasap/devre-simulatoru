@@ -101,3 +101,7 @@ Bu araçlar oturumların geçici klasörlerinden kurtarıldı. Depoya bağımlı
   - Çevrimdışı yedekler `C:\dev\devre-sunum` (911718d) ve `C:\dev\devre-sunum-eski` (be97340); bu klasörlere dokunulmaz.
 
 **Fikir listesi:** Sırada ne eklenebileceğine dair araştırma raporu depoda değil, kullanıcının bilgisayarında: `~/reports/Devre simülatörü için yeni özellikler.md`. Föy PDF'i de aynı klasörde.
+
+## 20 Aralık 2026: lisans değişikliği (lisans-agpl dalı)
+- Kod MIT → GNU AGPL-3.0 (LICENSE, package.json "AGPL-3.0-or-later"); kod dışı kendi içerik CC BY-SA 4.0 (LICENSE-icerik.md). README, README.en ve NOTICE güncellendi. Önceden MIT ile alınmış kopyalar MIT kalır.
+- Kullanıcı kararı: değiştirip dağıtan ya da sitede çalıştıran kaynağı açmak zorunda olsun. main e alınması kullanıcının "main e al" demesini bekliyor.

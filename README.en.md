@@ -20,7 +20,8 @@
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-1d2733?style=flat-square&logo=typescript&logoColor=3178c6">
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-3D-1d2733?style=flat-square&logo=threedotjs&logoColor=white">
   <img alt="Language: Turkish" src="https://img.shields.io/badge/language-Turkish-f05a28?style=flat-square">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1d2733?style=flat-square"></a>
+  <a href="LICENSE"><img alt="Code license: AGPL-3.0" src="https://img.shields.io/badge/code-AGPL--3.0-1d2733?style=flat-square"></a>
+  <a href="LICENSE-icerik.md"><img alt="Content license: CC BY-SA 4.0" src="https://img.shields.io/badge/content-CC%20BY--SA%204.0-1d2733?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -193,8 +194,14 @@ If you find the project useful, a star helps others find it too.
 
 ## License and credits
 
-The code is released under the [MIT license](LICENSE): you may use, modify and distribute it; just
-keep the license text and the copyright line.
+This project is shared openly for everyone's benefit: you may use it and build on it, but if you
+distribute or publish your changes, you must share them openly under the same terms.
+
+- **Code: [GNU AGPL-3.0](LICENSE).** You may use, modify and distribute it. If you distribute a modified
+  version **or run it on a website for others to use**, you must release its source code under AGPL-3.0.
+- **Content: [CC BY-SA 4.0](LICENSE-icerik.md).** README and `docs/` texts, screenshots and example circuit
+  descriptions; use them with attribution, and share derivatives under CC BY-SA 4.0.
+- Copies obtained under the MIT license before 20 December 2026 remain under MIT.
 
 The Akdeniz University logo and the content taken from the lab manual belong to their respective
 owners and are not covered by the code's license (details: [NOTICE.md](NOTICE.md)). The code was

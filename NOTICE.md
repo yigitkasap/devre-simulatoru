@@ -1,6 +1,7 @@
 # Lisans kapsamı dışındaki içerik
 
-Bu deponun kodu [MIT lisansı](LICENSE) ile yayımlanır (Copyright (c) 2026 Mehmet Yiğit Kasap).
+Bu deponun kodu [GNU AGPL-3.0](LICENSE), kendi içeriği [CC BY-SA 4.0](LICENSE-icerik.md) ile yayımlanır
+(Copyright (c) 2026 Mehmet Yiğit Kasap).
 Aşağıdakiler bu lisansın **kapsamında değildir**; hakları sahiplerine aittir.
 
 ## Akdeniz Üniversitesi logosu
@@ -8,7 +9,7 @@ Aşağıdakiler bu lisansın **kapsamında değildir**; hakları sahiplerine ait
 - `public/akdeniz-universitesi-96.png`
 
 Logo Akdeniz Üniversitesi'ne aittir. Uygulamada Örnekler penceresindeki "Akdeniz Üniversitesi"
-klasörünü, README'de föy deneylerinin bölümünü tanıtmak için kullanılır. MIT lisansı bu dosyayı
+klasörünü, README'de föy deneylerinin bölümünü tanıtmak için kullanılır. Bu lisanslar bu dosyayı
 kullanma, değiştirme ya da dağıtma izni vermez.
 
 ## Laboratuvar föyünden alınan metinler
