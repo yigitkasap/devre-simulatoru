@@ -104,4 +104,4 @@ Bu araçlar oturumların geçici klasörlerinden kurtarıldı. Depoya bağımlı
 
 ## 20 Aralık 2026: lisans değişikliği (lisans-agpl dalı)
 - Kod MIT → GNU AGPL-3.0 (LICENSE, package.json "AGPL-3.0-or-later"); kod dışı kendi içerik CC BY-SA 4.0 (LICENSE-icerik.md). README, README.en ve NOTICE güncellendi. Önceden MIT ile alınmış kopyalar MIT kalır.
-- Kullanıcı kararı: değiştirip dağıtan ya da sitede çalıştıran kaynağı açmak zorunda olsun. main e alınması kullanıcının "main e al" demesini bekliyor.
+- Kullanıcı kararı: değiştirip dağıtan ya da sitede çalıştıran kaynağı açmak zorunda olsun. Kullanıcı "main e al" dedi, 20 Aralık 2026da main e alındı.
