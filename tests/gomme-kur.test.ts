@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { exampleDoc } from '../src/examples';
-import { DEFAULT_EMBED, hazirMesaji, kontrolMesaji, kurOptions, kurStorageKey, loadKurDoc, parseEmbedParams, parseEmbedTema, parseKurCommand, parseKurParam, saveKurDoc } from '../src/model/embed';
+import { DEFAULT_EMBED, KUR_HEDEF_KOKEN, hazirMesaji, kontrolMesaji, kurKomutuKabul, kurOptions, kurStorageKey, loadKurDoc, parseEmbedParams, parseEmbedTema, parseKurCommand, parseKurParam, saveKurDoc } from '../src/model/embed';
 import { devreKarsilastir } from '../src/model/devreKarsilastir';
 
 function fakeStorage() {
@@ -55,6 +55,19 @@ describe('Gömülü kur modu', () => {
     expect(devreKarsilastir(doc, back).dogru).toBe(true);
     storage.store.set('kur:seri-kirpici', '{bozuk');
     expect(loadKurDoc(storage, 'seri-kirpici')).toBeNull();
+  });
+
+  it('kur mesajları yalnız Elektronik Lab kökenine gönderilir', () => {
+    expect(KUR_HEDEF_KOKEN).toBe('https://yigitkasap.github.io');
+  });
+
+  it('kur komutu yalnız izinli kökendeki üst pencereden kabul edilir', () => {
+    const parent = {} as Window;
+    const other = {} as Window;
+    expect(kurKomutuKabul(KUR_HEDEF_KOKEN, parent, parent)).toBe(true);
+    expect(kurKomutuKabul('https://example.com', parent, parent)).toBe(false);
+    expect(kurKomutuKabul(KUR_HEDEF_KOKEN, other, parent)).toBe(false);
+    expect(kurKomutuKabul(KUR_HEDEF_KOKEN, null, parent)).toBe(false);
   });
 
   it('üst sayfaya giden ve gelen mesajlar', () => {

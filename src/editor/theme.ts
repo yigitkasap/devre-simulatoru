@@ -24,10 +24,6 @@ export function applyTheme(theme: Theme): void {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme]);
 }
 
-/** Çalışma sitesinin yazı tipi (yalnız elektronik temada, bir kez); yüklenemezse mevcut yazı tipi kullanılır. */
-const FONT_LINK_ID = 'tema-elektronik-yazi';
-const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&display=swap';
-
 /** Elektronik tema (gömülü görünüm, ?tema=elektronik): kayıtlı tema ayarı kullanılmaz ve yazılmaz. */
 export function applyElektronik(): void {
   const root = document.documentElement;
@@ -35,13 +31,6 @@ export function applyElektronik(): void {
   root.style.colorScheme = 'light';
   setColorTheme(false);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#f4efe3');
-  if (!document.getElementById(FONT_LINK_ID)) {
-    const link = document.createElement('link');
-    link.id = FONT_LINK_ID;
-    link.rel = 'stylesheet';
-    link.href = FONT_HREF;
-    document.head.appendChild(link);
-  }
 }
 
 /**

@@ -58,7 +58,7 @@ import type { FaultScenarioId } from '../examples/faultScenarios';
 import { CATEGORIES } from '../model/catalog';
 import { canAddType, type MeterChange, NO_PREDICTIONS, parsePredictions, REASON_LIMIT, parseTask, respectsTask, targetMet, taskFromHash, taskTitle, type Predictions, type TaskDef } from '../model/task';
 import { devreKarsilastir, type DevreSonucu } from '../model/devreKarsilastir';
-import { hazirMesaji, kontrolMesaji, kurOptions, loadKurDoc, parseEmbedParams, parseEmbedTema, parseKurCommand, parseKurDegerler, parseKurParam, saveKurDoc, type EmbedOptions, type KurMessage } from '../model/embed';
+import { KUR_HEDEF_KOKEN, hazirMesaji, kontrolMesaji, kurKomutuKabul, kurOptions, loadKurDoc, parseEmbedParams, parseEmbedTema, parseKurCommand, parseKurDegerler, parseKurParam, saveKurDoc, type EmbedOptions, type KurMessage } from '../model/embed';
 import { toSerializable } from '../model/serialize';
 import { datedName, saveFile } from './analysis/format';
 import { plainText } from './Rich';
@@ -1475,7 +1475,7 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
   /** Son kontrolün sonucu (iframe içindeki panel). */
   const [kurResult, setKurResult] = useState<DevreSonucu | null>(null);
   const postKur = (message: KurMessage) => {
-    if (window.parent !== window) window.parent.postMessage(message, '*');
+    if (window.parent !== window) window.parent.postMessage(message, KUR_HEDEF_KOKEN);
   };
   /** Kurulan devreyi föy örneğiyle karşılaştırır, sonucu panelde gösterir ve üst sayfaya bildirir. */
   const checkKur = () => {
@@ -1497,18 +1497,18 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
   };
   const kurActions = useRef({ check: checkKur, clear: clearKur });
   kurActions.current = { check: checkKur, clear: clearKur };
-  // Üst sayfadan komut: { tip: 'kontrol-et' } ve { tip: 'temizle' }; yalnız doğrudan üst pencereden. Dinleyici
+  // Üst sayfadan komut: { tip: 'kontrol-et' } ve { tip: 'temizle' }; yalnız izinli kökendeki doğrudan üst pencereden. Dinleyici
   // kurulunca "hazır" haberi gider.
   useEffect(() => {
     if (!kur) return;
     const onMessage = (e: MessageEvent) => {
-      if (e.source !== window.parent) return;
+      if (!kurKomutuKabul(e.origin, e.source, window.parent)) return;
       const command = parseKurCommand(e.data);
       if (command === 'kontrol-et') kurActions.current.check();
       else if (command === 'temizle') kurActions.current.clear();
     };
     window.addEventListener('message', onMessage);
-    if (window.parent !== window) window.parent.postMessage(hazirMesaji(kur), '*');
+    if (window.parent !== window) window.parent.postMessage(hazirMesaji(kur), KUR_HEDEF_KOKEN);
     return () => window.removeEventListener('message', onMessage);
   }, [kur]);
   // Kurulan devre sayfa yenilenince kaybolmasın: sessionStorage'da `kur:<örnek>` (model/embed.ts'teki istisna).

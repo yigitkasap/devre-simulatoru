@@ -69,6 +69,13 @@ export function embedSrc(pageUrl: string, options: EmbedOptions, source: { reado
 
 export const KUR_PARAM = 'kur';
 export const KUR_SOURCE = 'devre-simulatoru';
+// Elektronik Lab (/elektronik-laboratuvari/) bu kökende; kur mesajları yalnız bu kökenle paylaşılır.
+export const KUR_HEDEF_KOKEN = 'https://yigitkasap.github.io';
+
+/** Komut yalnız izinli kökendeki doğrudan üst pencereden kabul edilir. */
+export function kurKomutuKabul(origin: string, source: MessageEventSource | null, parent: Window): boolean {
+  return origin === KUR_HEDEF_KOKEN && source === parent;
+}
 
 /** `tema=elektronik`: gömülü görünümde çalışma sitesinin teması; başka her değer ve parametresizlik null (davranış değişmez). */
 export function parseEmbedTema(search: string): 'elektronik' | null {
