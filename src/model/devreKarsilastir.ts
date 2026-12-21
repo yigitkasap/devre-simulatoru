@@ -6,7 +6,7 @@
 // olduğu iki tarafta da aynıysa.
 //
 // Kurallar:
-//  - Voltmetre, multimetre ve osiloskop yok sayılır (ne parça sayılır ne de bağlantıyı değiştirir);
+//  - Voltmetre ve multimetre yok sayılır; osiloskop iki devrede de varsa prob ve toprak bağlantıları denetlenir;
 //    ampermetre kısa devredir (iki ucu aynı düğüm).
 //  - Anahtar: kapalı anahtar tel (iki ucu aynı düğüm), açık anahtar yok sayılır. İki tarafta da aynı kural.
 //  - Eşdeğer kaynaklar: pil ile DC güç kaynağının (kullanılan her çıkışı ayrı bir kaynak) çıkışı aynı türdür
@@ -84,7 +84,7 @@ interface Perm {
   readonly map: readonly number[];
   readonly cost: number;
   /** C↔E ya da D↔S yer değişimi (iletisi "ters bağlı" yerine). */
-  readonly swap?: 'ce' | 'ds';
+  readonly swap?: 'ce' | 'ds' | 'gate';
 }
 
 interface Item {
@@ -100,13 +100,22 @@ interface Item {
   readonly nets: readonly number[];
   /** Uçların iletilerdeki adları (nets ile aynı sırada). */
   readonly pinNames: readonly string[];
+  readonly preScopeNets: readonly string[];
   /** İki ucu yer değiştirebilir mi (kutupsuz iki uçlu). */
   readonly symmetric: boolean;
   /** Üç uçlu transistörde uç değişimi. */
   readonly swap: { readonly kind: 'ce' | 'ds'; readonly cost: number } | null;
 }
 
+interface Scope {
+  readonly nets: readonly (number | null)[];
+  readonly earth: boolean;
+  readonly clipWasGround: boolean;
+  readonly clipNet: string;
+}
+
 interface Side {
+  readonly scopes: readonly Scope[];
   readonly items: readonly Item[];
   /** Toprak düğümünün numarası. */
   readonly ground: number;
@@ -142,7 +151,7 @@ function valueOk(ref: number | null, built: number | null): boolean {
 
 /** Devreyi düğüm yapısına indirger: ölçü aletleri atılır, ampermetre kısa devre olur, toprak birleşir. */
 /** `referans` (budama): boşta kalan ucu açık bir anahtara giden iki uçlu parça (ör. açık anahtarın arkasındaki filtre kondansatörü) devreyi değiştirmez, karşılaştırılmaz. */
-function analyse(doc: CircuitDoc, referans = false): Side {
+function analyse(doc: CircuitDoc, referans = false, checkScopes = false): Side {
   const { netlist } = buildConnectivity(doc);
   const parent = new Map<string, string>();
   const find = (key: string): string => {
@@ -190,6 +199,18 @@ function analyse(doc: CircuitDoc, referans = false): Side {
     }
     const earth = DEVICE_MODELS[el.type].earthPin?.(el.props);
     if (earth !== null && earth !== undefined && el.pins[earth] !== undefined) union(el.pins[earth]!, GROUND_KEY);
+  }
+
+  const scopeElements = checkScopes ? netlist.elements.filter((el) => el.type === 'oscilloscope') : [];
+  // Şebeke toprağı üzerinden birleşmeden önce fiziksel düğümleri sakla.
+  const preScopeNets = new Map(netlist.elements.flatMap((el) => el.pins.map((pin) => [pin, find(pin)] as const)));
+  const clipNets = scopeElements.map((el) => preScopeNets.get(el.pins[2]!)!);
+  const clipWasGround = clipNets.map((net) => net === find(GROUND_KEY));
+  const connectedScopePins = scopeElements.map((el) => el.pins.map((pin) =>
+    netlist.elements.some((other) => other !== el && other.pins.some((p) => find(p) === find(pin)))));
+  for (const el of scopeElements) {
+    const earth = DEVICE_MODELS.oscilloscope.earthPin?.(el.props);
+    if (earth != null) union(el.pins[earth]!, GROUND_KEY);
   }
 
   // Düğüm başına bağlı uç sayısı (kullanılan kaynak çıkışlarını bulmak için).
@@ -248,6 +269,7 @@ function analyse(doc: CircuitDoc, referans = false): Side {
           name: tr.devices.names.dcsupply,
           value: numberOf('dcsupply', key, props),
           nets: [idOf(el.pins[2 * k]!), idOf(el.pins[2 * k + 1]!)],
+          preScopeNets: [preScopeNets.get(el.pins[2 * k]!)!, preScopeNets.get(el.pins[2 * k + 1]!)!],
           pinNames: [pinNames[2 * k] ?? '+', pinNames[2 * k + 1] ?? '−'],
           symmetric: false,
           swap: null,
@@ -265,6 +287,7 @@ function analyse(doc: CircuitDoc, referans = false): Side {
         name: tr.devices.names.funcgen,
         value: null,
         nets: [idOf(el.pins[signal]!), idOf(el.pins[2]!)],
+        preScopeNets: [preScopeNets.get(el.pins[signal]!)!, preScopeNets.get(el.pins[2]!)!],
         pinNames: [pinNames[signal] ?? 'OUT', pinNames[2] ?? 'COM'],
         symmetric: false,
         swap: null,
@@ -281,12 +304,19 @@ function analyse(doc: CircuitDoc, referans = false): Side {
       name: tr.devices.names[el.type],
       value: numberOf(el.type, VALUE_KEY[el.type], props),
       nets: el.pins.map(idOf),
+      preScopeNets: el.pins.map((pin) => preScopeNets.get(pin)!),
       pinNames,
       symmetric: el.pins.length === 2 && (SYMMETRIC.has(el.type) || (el.type === 'capacitor' && !electrolytic)),
       swap: el.pins.length === 3 ? (SWAP[el.type] ?? null) : null,
     });
   }
-  return { items, ground };
+  const scopes = scopeElements.map((el, i): Scope => ({
+    nets: el.pins.map((pin, j) => connectedScopePins[i]![j] ? idOf(pin) : null),
+    earth: DEVICE_MODELS.oscilloscope.earthPin?.(el.props) != null,
+    clipWasGround: clipWasGround[i]!,
+    clipNet: clipNets[i]!,
+  }));
+  return { items, ground, scopes };
 }
 
 /** Referans parçanın uç eşlemeleri: kutupsuzda iki uç serbest, kutupluda ters bağlama maliyetli. */
@@ -294,6 +324,13 @@ function permsOf(item: Item): readonly Perm[] {
   const n = item.nets.length;
   const identity: Perm = { map: Array.from({ length: n }, (_, i) => i), cost: 0 };
   if (item.type === 'potentiometer' && n === 3) return [identity, { map: [2, 1, 0], cost: 0 }];
+  if (n === 3 && (item.type === 'njfet' || item.type === 'pjfet')) {
+    return [identity, { map: [2, 1, 0], cost: 0 },
+      { map: [1, 0, 2], cost: 1, swap: 'gate' },
+      { map: [0, 2, 1], cost: 1, swap: 'gate' },
+      { map: [1, 2, 0], cost: 1, swap: 'gate' },
+      { map: [2, 0, 1], cost: 1, swap: 'gate' }];
+  }
   if (n === 3 && item.swap) return [identity, { map: [2, 1, 0], cost: item.swap.cost, swap: item.swap.kind }];
   if (n === 2) return [identity, { map: [1, 0], cost: item.symmetric ? 0 : 1 }];
   return [identity];
@@ -333,6 +370,7 @@ function search(ref: Side, built: Side): { readonly cost: number; readonly assig
   const cur: Assign[] = new Array<Assign>(n);
   let best = Infinity;
   let bestAssign: Assign[] = [];
+  let bestProbeCount = Infinity;
   let nodes = 0;
 
   const relationCost = (r: number, b: number, perm: Perm, k: number): number => {
@@ -360,10 +398,14 @@ function search(ref: Side, built: Side): { readonly cost: number; readonly assig
   };
 
   const place = (k: number, cost: number): void => {
-    if (cost >= best) return;
+    if (cost > best || (cost === best && bestProbeCount === 0)) return;
     if (k === n) {
-      best = cost;
-      bestAssign = cur.slice();
+      const probeCount = scopeMessages(ref, built, cur).length;
+      if (cost < best || probeCount < bestProbeCount) {
+        best = cost;
+        bestProbeCount = probeCount;
+        bestAssign = cur.slice();
+      }
       return;
     }
     const r = order[k]!;
@@ -379,12 +421,12 @@ function search(ref: Side, built: Side): { readonly cost: number; readonly assig
       for (const perm of permsOf(ri)) {
         if (++nodes > SEARCH_LIMIT) return;
         const c = cost + valueCost + perm.cost + relationCost(r, b, perm, k);
-        if (c >= best) continue;
+        if (c > best || (c === best && bestProbeCount === 0)) continue;
         cur[r] = { b, perm };
         used[b] = true;
         place(k + 1, c);
         used[b] = false;
-        if (best === 0) return;
+        if (best === 0 && bestProbeCount === 0) return;
       }
     }
   };
@@ -473,7 +515,7 @@ interface MappedPin {
 }
 
 /** Eşlemeden uç ilişkisi farklarını kısa iletilere çevirir (en çok uyumsuzluğu olan uç önce). */
-function structureMessages(ref: Side, built: Side, assign: readonly Assign[]): string[] {
+function mappedPins(ref: Side, built: Side, assign: readonly Assign[]): MappedPin[] {
   const pins: MappedPin[] = [{ name: tr.embed.kur.ground, ground: true, refNet: ref.ground, builtNet: built.ground }];
   ref.items.forEach((ri, r) => {
     const a = assign[r]!;
@@ -489,7 +531,41 @@ function structureMessages(ref: Side, built: Side, assign: readonly Assign[]): s
     });
   });
 
-  // Uyumsuz uç çiftleri: 'birleşmeli' (referansta aynı düğüm, kurulanda ayrı) ya da 'birleşmemeli'.
+  return pins;
+}
+
+function scopeMessages(ref: Side, built: Side, assign: readonly Assign[]): string[] {
+  const pins = mappedPins(ref, built, assign);
+  const messages: string[] = [];
+  for (const scope of built.scopes) {
+    const options = ref.scopes.map((expected) => {
+      const errors: string[] = [];
+      const clipMatches = expected.clipWasGround
+        ? scope.clipWasGround
+        : ref.items.some((item, r) => item.preScopeNets.some((net, j) =>
+          net === expected.clipNet && built.items[assign[r]!.b]!.preScopeNets[assign[r]!.perm.map[j]!] === scope.clipNet));
+      if (scope.earth && scope.nets[2] != null && expected.nets[2] != null && !clipMatches) {
+        errors.push(tr.embed.kur.wrongScopeGround);
+      }
+      for (let channel = 0; channel < 2; channel++) {
+        const target = expected.nets[channel];
+        const actual = scope.nets[channel];
+        if (target == null || actual == null) continue;
+        const mates = pins.filter((pin) => pin.refNet === target);
+        if (mates.length && !mates.some((pin) => pin.builtNet === actual)) {
+          errors.push(tr.embed.kur.wrongProbe(channel + 1, mates[0]!.name));
+        }
+      }
+      return errors;
+    });
+    options.sort((a, b) => a.length - b.length);
+    messages.push(...(options[0] ?? []));
+  }
+  return [...new Set(messages)];
+}
+
+function structureMessages(ref: Side, built: Side, assign: readonly Assign[]): string[] {
+  const pins = mappedPins(ref, built, assign);
   interface Diff {
     readonly p: number;
     readonly q: number;
@@ -559,8 +635,9 @@ export function devreKarsilastir(referans: CircuitDoc, kurulan: CircuitDoc, sece
 }
 
 function karsilastir(referans: CircuitDoc, kurulan: CircuitDoc): DevreSonucu {
-  const ref = analyse(referans, true);
-  const built = analyse(kurulan, true);
+  const checkScopes = [referans, kurulan].every((doc) => doc.parts.some((p) => p.type === 'oscilloscope'));
+  const ref = analyse(referans, true, checkScopes);
+  const built = analyse(kurulan, true, checkScopes);
 
   const diff = countDiff(ref, built);
   if (diff.missing.length > 0 || diff.extra.length > 0) {
@@ -573,16 +650,15 @@ function karsilastir(referans: CircuitDoc, kurulan: CircuitDoc): DevreSonucu {
   }
 
   const { cost, assign } = search(ref, built);
-  if (cost === 0) return { dogru: true, hatalar: [] };
-
-  const hatalar: string[] = [];
+  const hatalar = assign.length === ref.items.length ? scopeMessages(ref, built, assign) : [];
+  if (cost === 0 && hatalar.length === 0) return { dogru: true, hatalar: [] };
   ref.items.forEach((_ri, r) => {
     const a = assign[r];
     if (!a) return;
     const bi = built.items[a.b]!;
     if (a.perm.cost > 0) {
       hatalar.push(
-        a.perm.swap === 'ce' ? tr.embed.kur.swappedCE(genitive(bi.label)) : a.perm.swap === 'ds' ? tr.embed.kur.swappedDS(genitive(bi.label)) : tr.embed.kur.reversed(bi.label),
+        a.perm.swap === 'gate' ? tr.embed.kur.swappedGate(genitive(bi.label)) : a.perm.swap === 'ce' ? tr.embed.kur.swappedCE(genitive(bi.label)) : a.perm.swap === 'ds' ? tr.embed.kur.swappedDS(genitive(bi.label)) : tr.embed.kur.reversed(bi.label),
       );
     }
   });
