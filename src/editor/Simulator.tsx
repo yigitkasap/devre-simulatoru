@@ -58,7 +58,7 @@ import type { FaultScenarioId } from '../examples/faultScenarios';
 import { CATEGORIES } from '../model/catalog';
 import { canAddType, type MeterChange, NO_PREDICTIONS, parsePredictions, REASON_LIMIT, parseTask, respectsTask, targetMet, taskFromHash, taskTitle, type Predictions, type TaskDef } from '../model/task';
 import { devreKarsilastir, type DevreSonucu } from '../model/devreKarsilastir';
-import { hazirMesaji, kontrolMesaji, kurOptions, loadKurDoc, parseEmbedParams, parseKurCommand, parseKurDegerler, parseKurParam, saveKurDoc, type EmbedOptions, type KurMessage } from '../model/embed';
+import { hazirMesaji, kontrolMesaji, kurOptions, loadKurDoc, parseEmbedParams, parseEmbedTema, parseKurCommand, parseKurDegerler, parseKurParam, saveKurDoc, type EmbedOptions, type KurMessage } from '../model/embed';
 import { toSerializable } from '../model/serialize';
 import { datedName, saveFile } from './analysis/format';
 import { plainText } from './Rich';
@@ -351,7 +351,9 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
   );
   const dispatch = useCallback((action: EditorAction) => guard(action), [guard]);
   const [settings, updateSettings] = useSettings();
-  const theme = useTheme(settings.theme);
+  // ?tema=elektronik (yalnız gömülü görünüm): kayıtlı tema ayarı uygulanmaz; tema seçimi de kaydedilmez.
+  const [embedTema] = useState(() => (embedPage ? parseEmbedTema(window.location.search) : null));
+  const theme = useTheme(settings.theme, embedTema);
   const layout = useLayout();
   const phone = layout.kind === 'phone';
   const tablet = layout.kind === 'tablet';
@@ -2449,7 +2451,9 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
               setWelcomeOpen(true);
             }}
             onPresentation={startPresentation}
-            onTheme={(choice) => updateSettings({ theme: choice })}
+            onTheme={(choice) => {
+              if (!embedTema) updateSettings({ theme: choice });
+            }}
             recent={recent}
             onOpenRecent={openRecent}
           />
@@ -2778,7 +2782,9 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
           touch={tablet}
           theme={settings.theme}
           appliedTheme={theme}
-          onTheme={(choice) => updateSettings({ theme: choice })}
+          onTheme={(choice) => {
+            if (!embedTema) updateSettings({ theme: choice });
+          }}
         />
         {fileInput}
 

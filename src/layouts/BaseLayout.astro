@@ -34,6 +34,21 @@ const icons = 'v=4';
       // Renk teması React'ten önce uygulanır (açılışta açık temadan koyuya yanıp sönmesin). Kayıt:
       // src/editor/settings.ts (theme: system | light | dark); uygulama: src/editor/theme.ts.
       (function () {
+        // /embed/?…&tema=elektronik: çalışma sitesinin teması; kayıtlı tema ayarı okunmaz (theme.ts → applyElektronik).
+        try {
+          if (/\/embed\/?$/.test(location.pathname) && new URLSearchParams(location.search).get('tema') === 'elektronik') {
+            var r = document.documentElement;
+            r.dataset.theme = 'elektronik';
+            r.style.colorScheme = 'light';
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f4efe3');
+            var l = document.createElement('link');
+            l.id = 'tema-elektronik-yazi';
+            l.rel = 'stylesheet';
+            l.href = 'https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&display=swap';
+            document.head.appendChild(l);
+            return;
+          }
+        } catch (e) {}
         var choice = 'system';
         try {
           choice = JSON.parse(localStorage.getItem('devre-simulatoru:ayarlar') || '{}').theme || 'system';

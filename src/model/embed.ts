@@ -70,12 +70,17 @@ export function embedSrc(pageUrl: string, options: EmbedOptions, source: { reado
 export const KUR_PARAM = 'kur';
 export const KUR_SOURCE = 'devre-simulatoru';
 
-/** Adresteki `kur` parametresi (örnek kimliği; geçerli olup olmadığına bakılmaz). */
+/** `tema=elektronik`: gömülü görünümde çalışma sitesinin teması; başka her değer ve parametresizlik null (davranış değişmez). */
+export function parseEmbedTema(search: string): 'elektronik' | null {
+  return new URLSearchParams(search).get('tema') === 'elektronik' ? 'elektronik' : null;
+}
+
 /** `degerler=0`: kur modunda parça değerleri denetlenmez (tasarım deneyleri). */
 export function parseKurDegerler(search: string): boolean {
   return new URLSearchParams(search).get('degerler') !== '0';
 }
 
+/** Adresteki `kur` parametresi (örnek kimliği; geçerli olup olmadığına bakılmaz). */
 export function parseKurParam(search: string): string | null {
   const v = new URLSearchParams(search).get(KUR_PARAM);
   return v === null || v === '' ? null : v;

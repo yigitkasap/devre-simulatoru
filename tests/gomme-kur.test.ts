@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { exampleDoc } from '../src/examples';
-import { DEFAULT_EMBED, hazirMesaji, kontrolMesaji, kurOptions, kurStorageKey, loadKurDoc, parseEmbedParams, parseKurCommand, parseKurParam, saveKurDoc } from '../src/model/embed';
+import { DEFAULT_EMBED, hazirMesaji, kontrolMesaji, kurOptions, kurStorageKey, loadKurDoc, parseEmbedParams, parseEmbedTema, parseKurCommand, parseKurParam, saveKurDoc } from '../src/model/embed';
 import { devreKarsilastir } from '../src/model/devreKarsilastir';
 
 function fakeStorage() {
@@ -24,6 +24,16 @@ describe('Gömülü kur modu', () => {
     expect(parseKurParam('?kur=')).toBeNull();
     expect(parseEmbedParams('?kur=seri-kirpici')).toEqual({ ...DEFAULT_EMBED, readOnly: false, example: null });
     expect(parseEmbedParams('?ornek=rc-dolma&salt-okunur=1')).toEqual({ ...DEFAULT_EMBED, example: 'rc-dolma' });
+  });
+
+  it('?tema=elektronik yalnız o değerle okunur; yoksa null ve diğer ayarlar değişmez', () => {
+    expect(parseEmbedTema('?ornek=rc-dolma&tema=elektronik')).toBe('elektronik');
+    expect(parseEmbedTema('?kur=seri-kirpici&tema=elektronik')).toBe('elektronik');
+    expect(parseEmbedTema('?ornek=rc-dolma')).toBeNull();
+    expect(parseEmbedTema('')).toBeNull();
+    expect(parseEmbedTema('?tema=koyu')).toBeNull();
+    expect(parseEmbedTema('?tema=')).toBeNull();
+    expect(parseEmbedParams('?ornek=rc-dolma&tema=elektronik')).toEqual(parseEmbedParams('?ornek=rc-dolma'));
   });
 
   it('kur ayarları: tam görünüm, düzenlenebilir, devre adresten gelmez', () => {

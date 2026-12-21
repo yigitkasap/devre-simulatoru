@@ -292,6 +292,90 @@
   }
 }
 
+/* "Elektronik" teması: <html data-theme="elektronik"> yalnız gömülü görünümde ve /embed/?…&tema=elektronik
+   ile (theme.ts, embed.ts → parseEmbedTema); kullanıcının Açık / Koyu / Sistem ayarı bu durumda uygulanmaz.
+   Kaynak: elektronik-laboratuvari çalışma sitesinin paleti: kâğıt #f4efe3 (zemin), yaprak #fbf8f0 (panel),
+   gölge #e3dccb, çizgi #cfc6b1, mürekkep #23262e (yazı), soluk #5b5a55 (ikincil yazı); vurgu kiremit #b4452d,
+   ok/başarı su #2f7a78, uyarı hardal #e2a93b (yazı tonu #8a5d0c). Açık temanın her arayüz belirtecinin
+   karşılığı vardır. Cihaz ekranları (lcd-*, scope-*, ch-*, lamp-*) ve gerilim ölçeği (v-*) bilerek DEĞİŞMEZ:
+   okunabilirlik. Kontrast (WCAG, hesaplandı): beyaz yazı / kiremit 5,5:1, beyaz / su 5,0:1, soluk / yaprak
+   6,5:1, soluk / kâğıt 5,9:1. Köşeler küçük, gölgeler sıcak ve hafif. Yazdırırken her zaman açık tema. */
+@media screen {
+  :root[data-theme='elektronik'] {
+    color-scheme: light;
+    --font-sans: 'Alegreya Sans', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+    --color-app: #f4efe3;
+    --color-panel: #fbf8f0;
+    --color-panel-2: #f1ebdc;
+    --color-line: #cfc6b1;
+    --color-line-2: #b9ae95;
+    --color-ink: #23262e;
+    --color-ink-2: #3d3b36;
+    --color-muted: #5b5a55;
+    --color-accent: #b4452d;
+    --color-accent-ink: #8f3522;
+    --color-accent-soft: #f3d6cb;
+    --color-accent-line: #e6b5a6;
+    --color-ok: #2f7a78;
+    --color-ok-soft: #cfe0dc;
+    --color-ok-ink: #205856;
+    --color-ok-line: #a9c9c3;
+    --color-warn: #8a5d0c;
+    --color-warn-soft: #f6e3b4;
+    --color-warn-line: #e9cf8f;
+    --color-danger: #a8321c;
+    --color-danger-soft: #f3d6cb;
+    --color-danger-ink: #7e2414;
+    --color-danger-line: #e6b5a6;
+    --color-paused: #e2a93b;
+    --color-stopped: #8f8b80;
+    --color-info-soft: #efe9da;
+    --color-info-line: #d8cfb9;
+    --color-info-ink: #4f4b40;
+    --color-on-ink: #fbf8f0;
+    --color-on-ink-accent: #f3d6cb;
+    --color-scrim: #23262e;
+    --color-console: #23262e;
+    --color-console-ink: #e3dccb;
+    --color-bench: #e9e2d2;
+
+    --color-paper: #fbf8f0;
+    --color-grid: #e6dfcf;
+    --color-grid-major: #d3c9b2;
+    --color-symbol: #23262e;
+    --color-select: #b4452d;
+    --color-pin: #c8512f;
+    --color-wire-off: #9a9585;
+    --color-earth: #2f7a78;
+    --color-tr-1: #2b5f9e;
+    --color-tr-2: #b4452d;
+    --color-tr-3: #3d7a3a;
+    --color-tr-4: #6b4a9e;
+    --color-tr-5: #8a5d0c;
+    --color-tr-6: #2f7a78;
+
+    --color-rack: #ddd5c4;
+    --color-rack-line: #c4baa5;
+    --color-face: #ebe5d7;
+    --color-face-head: #e3dccb;
+    --color-seg: #d6cdb8;
+    --color-seg-ink: #23262e;
+    --color-step: #f1ebdc;
+    --color-key: #fbf8f0;
+    --color-lamp-off: #cfc6b1;
+
+    --radius-xs: 2px;
+    --radius-sm: 3px;
+    --radius-md: 3px;
+    --radius-lg: 4px;
+    --radius-xl: 6px;
+    --shadow-sm: 0 1px 2px rgb(35 38 46 / 0.08);
+    --shadow-md: 0 3px 10px rgb(35 38 46 / 0.1), 0 1px 2px rgb(35 38 46 / 0.06);
+    --shadow-lg: 0 12px 32px rgb(35 38 46 / 0.14), 0 2px 5px rgb(35 38 46 / 0.06);
+  }
+}
+
 html,
 body {
   height: 100%;
