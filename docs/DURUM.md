@@ -1,6 +1,6 @@
 # Durum ve giriş notu (yeni oturum buradan başlasın)
 
-Son güncelleme: 30 Kasım 2026, main `d3e0956` (canlıda).
+Son güncelleme: 22 Aralık 2026, main `5aa3437` (canlıda).
 
 Bu dosya, depoyu baştan okumadan çalışmaya devam etmek içindir. Ayrıntı gerekince aşağıdaki "Nereye bakılır" tablosundaki dosyanın yalnızca ilgili bölümünü okuyun. `docs/KARARLAR.md` yaklaşık 3.900 satırdır, bütünüyle okumayın; `grep -n "^## \|^### "` ile başlıklarını bulun.
 
@@ -22,7 +22,7 @@ Bu dosya, depoyu baştan okumadan çalışmaya devam etmek içindir. Ayrıntı g
 | Birim testleri | `npm test` (yaklaşık 2.230 test, 30 sn) |
 | Dokunmatik ve iOS kontrol listesi | `npm run ios-kontrol -- http://localhost:PORT/devre-simulatoru/` |
 
-- `ios-kontrol` yaklaşık 535 maddedir, Edge'i playwright-core ile sürer. playwright-core `C:/dev/thejarrus-site/node_modules` içinden alınır; o klasörü silmeyin.
+- `ios-kontrol` yaklaşık 535 maddedir, Edge'i playwright-core ile sürer. playwright-core `C:/dev/claude/thejarrus-site/node_modules` içinden alınır; o klasörü silmeyin. Betikteki varsayılan yol eskiyse `PLAYWRIGHT_CORE=C:/dev/claude/thejarrus-site/node_modules/playwright-core/index.mjs` ile verin.
 - **Yayın:** main'e push edilince GitHub Actions (`.github/workflows/deploy.yml`) siteyi Pages'e yükler. `gh run list --branch main` ile izlenir.
 
 ## Çalışma kuralları (kullanıcının kararları)
@@ -83,6 +83,11 @@ Bu araçlar oturumların geçici klasörlerinden kurtarıldı. Depoya bağımlı
 ## Son durum (30 Kasım 2026)
 
 **Canlı olan son işler**
+- `prova-kontrol` (5aa3437, 22 Aralık 2026): Gömülü "Kur ve kontrol et" modu (`/embed/?kur=<örnek>`), Elektronik Lab sınav provası sayfası için.
+  - `src/model/devreKarsilastir.ts`: kurulan devreyi örnekle düğüm yapısıyla karşılaştırır; ters kutuplu eleman, eksik/yanlış değerli eleman, yanlış düğüm, osiloskop CH1/CH2 ucu ve toprak klipsi için Türkçe ileti. `degerler=0` değerleri denetlemez.
+  - Sonuç üst pencereye yalnız `https://yigitkasap.github.io` kökenine gönderilir; komutlar (`kontrol-et`, `temizle`) yalnız bu kökenden kabul edilir.
+  - `tema=elektronik`: gömülü görünümde Elektronik Lab teması; Alegreya Sans yerelden (OFL), dış istek yok. Kayıtlı tema ayarına dokunmaz.
+  - Parametresiz kullanım değişmedi. Testler: 2420 geçti (17 prova devresi × 4 durum dahil); ios-kontrol 528/528. Gerçek iPhone'da denenmedi (kullanıcı kararıyla atlandı).
 - `foy-disi` (d3e0956): Akdeniz klasöründe yalnızca föydeki 19 devre ve 4 arıza görevi var.
   - Föyde olmayan 6 örnek ana listede "Diyot ve transistör devreleri" grubunda.
   - Baraj projesi ana listenin sonunda.
