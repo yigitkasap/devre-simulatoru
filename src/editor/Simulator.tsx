@@ -57,7 +57,8 @@ import type { FaultKind } from '../model/faults';
 import type { FaultScenarioId } from '../examples/faultScenarios';
 import { CATEGORIES } from '../model/catalog';
 import { canAddType, type MeterChange, NO_PREDICTIONS, parsePredictions, REASON_LIMIT, parseTask, respectsTask, targetMet, taskFromHash, taskTitle, type Predictions, type TaskDef } from '../model/task';
-import { parseEmbedParams, type EmbedOptions } from '../model/embed';
+import { devreKarsilastir, type DevreSonucu } from '../model/devreKarsilastir';
+import { hazirMesaji, kontrolMesaji, kurOptions, loadKurDoc, parseEmbedParams, parseKurCommand, parseKurDegerler, parseKurParam, saveKurDoc, type EmbedOptions, type KurMessage } from '../model/embed';
 import { toSerializable } from '../model/serialize';
 import { datedName, saveFile } from './analysis/format';
 import { plainText } from './Rich';
@@ -106,7 +107,7 @@ import { autoSettings } from './scopeView';
 import { useSettings } from './settings';
 import { ShareDialog, type ShareTab } from './ShareDialog';
 import { SchematicExportDialog } from './SchematicExportDialog';
-import { EmbedBar } from './embed/EmbedBar';
+import { EmbedBar, KurBar, KurResult } from './embed/EmbedBar';
 import { speedLabel } from './SimBar';
 import { EMPTY_SELECTION, editorReducer, initialEditorState, type Selection } from './state';
 import { Toast, useToast } from './Toast';
@@ -176,7 +177,12 @@ type LockReason = 'blocked' | 'new' | 'locked' | 'wires' | 'plug';
 /** Salt okunur gömülü görünümün kuralı: görevdeki kilit gibi (hiçbir parça değişmez, yeni parça ve kablo yok). */
 const READ_ONLY: TaskDef = { name: '', instruction: '', editable: [], allowNew: false, targets: [], predict: false };
 
-function initialDoc(embed: (EmbedOptions & { readonly example: string | null }) | null): Initial {
+function initialDoc(embed: (EmbedOptions & { readonly example: string | null }) | null, kur: ExampleId | null): Initial {
+  // Kur ve kontrol et (?kur=…): tezgâh boş başlar; yalnız bu modda sessionStorage'daki kurulu devre (sayfa
+  // yenilenince kaybolmasın) geri gelir. Föy örneği (referans) tezgâha hiç yüklenmez.
+  if (embed && kur) {
+    return { doc: loadKurDoc(window.sessionStorage, kur) ?? emptyDoc(), analysis: EMPTY_ANALYSIS, task: null, example: null, shared: null };
+  }
   // Gömülü görünüm (N8): devre adresten (?ornek=… ya da #d=…). Otomatik kayıt ve görev okunmaz, adres
   // silinmez (sayfa yenilenince aynı devre gelsin).
   if (embed) {
@@ -213,8 +219,18 @@ const KartaAktarDialog = lazy(() => import('./KartaAktar'));
 
 export default function Simulator({ embed: embedPage = false }: { embed?: boolean } = {}) {
   /** Gömülü görünüm (/embed/, N8): ayarlar adresten. */
-  const [embed] = useState(() => (embedPage ? parseEmbedParams(window.location.search) : null));
-  const [initial] = useState(() => initialDoc(embed));
+  /** Kur ve kontrol et (sınav provası, ?kur=<örnek>): referans föy örneğinin kimliği; geçersizse null (olağan gömülü görünüm). */
+  const [kur] = useState<ExampleId | null>(() => {
+    if (!embedPage) return null;
+    const id = parseKurParam(window.location.search);
+    return EXAMPLE_IDS.find((x) => x === id) ?? null;
+  });
+  const [embed] = useState(() => {
+    if (!embedPage) return null;
+    const parsed = parseEmbedParams(window.location.search);
+    return kur ? kurOptions(parsed) : parsed;
+  });
+  const [initial] = useState(() => initialDoc(embed, kur));
   const [state, rawDispatch] = useReducer(editorReducer, initial.doc, initialEditorState);
   /** Görev (C1, öğrenci): kilitli parçalar değişmez; değiştiren düzenleme yapılmaz ve söylenir. */
   const [task, setTask] = useState<TaskDef | null>(initial.task);
@@ -933,6 +949,11 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
   };
 
   const loadExample = (id: ExampleId) => {
+    // Kur ve kontrol et: örnek devreler (referans dahil) açılamaz, yoksa prova anlamını yitirir.
+    if (kur) {
+      showToast(tr.embed.kur.locked, 'info');
+      return;
+    }
     const next = exampleDoc(id);
     if (next) loadDoc(next, tr.examples.loaded, id);
   };
@@ -946,6 +967,7 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
   };
   /** Hazır arıza senaryosu (Örnekler → Arıza bul): devre arıza göreviyle açılır. */
   const loadScenario = (id: FaultScenarioId) => {
+    if (kur) return;
     const s = scenarioTask(id);
     if (s) loadDoc(s.doc, tr.fault.loaded(s.task.name), null, EMPTY_ANALYSIS, s.task);
   };
@@ -1447,6 +1469,63 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
     sim.stop();
     if (docRef.current !== initial.doc) rawDispatch({ type: 'commit', doc: initial.doc, selection: EMPTY_SELECTION });
   };
+  // --- Kur ve kontrol et (sınav provası) ---------------------------------------------------------
+  /** Son kontrolün sonucu (iframe içindeki panel). */
+  const [kurResult, setKurResult] = useState<DevreSonucu | null>(null);
+  const postKur = (message: KurMessage) => {
+    if (window.parent !== window) window.parent.postMessage(message, '*');
+  };
+  /** Kurulan devreyi föy örneğiyle karşılaştırır, sonucu panelde gösterir ve üst sayfaya bildirir. */
+  const checkKur = () => {
+    if (!kur) return;
+    const reference = exampleDoc(kur);
+    if (!reference) {
+      showToast(tr.embed.kur.noReference, 'error');
+      return;
+    }
+    const result = devreKarsilastir(reference, docRef.current, { degerler: parseKurDegerler(window.location.search) });
+    setKurResult(result);
+    postKur(kontrolMesaji(kur, result));
+  };
+  /** Tezgâhı boşaltır (geri alınabilir) ve simülasyonu durdurur. */
+  const clearKur = () => {
+    sim.stop();
+    setKurResult(null);
+    rawDispatch({ type: 'commit', doc: emptyDoc(), selection: EMPTY_SELECTION });
+  };
+  const kurActions = useRef({ check: checkKur, clear: clearKur });
+  kurActions.current = { check: checkKur, clear: clearKur };
+  // Üst sayfadan komut: { tip: 'kontrol-et' } ve { tip: 'temizle' }; yalnız doğrudan üst pencereden. Dinleyici
+  // kurulunca "hazır" haberi gider.
+  useEffect(() => {
+    if (!kur) return;
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== window.parent) return;
+      const command = parseKurCommand(e.data);
+      if (command === 'kontrol-et') kurActions.current.check();
+      else if (command === 'temizle') kurActions.current.clear();
+    };
+    window.addEventListener('message', onMessage);
+    if (window.parent !== window) window.parent.postMessage(hazirMesaji(kur), '*');
+    return () => window.removeEventListener('message', onMessage);
+  }, [kur]);
+  // Kurulan devre sayfa yenilenince kaybolmasın: sessionStorage'da `kur:<örnek>` (model/embed.ts'teki istisna).
+  useEffect(() => {
+    if (kur) saveKurDoc(window.sessionStorage, kur, state.doc);
+  }, [kur, state.doc]);
+  // Devre değişince eski sonuç geçersizdir.
+  useEffect(() => {
+    setKurResult(null);
+  }, [state.doc]);
+  // Örnekler penceresi kur modunda açılmaz (düğmesi üst çubukta durur): söyle ve kapat.
+  useEffect(() => {
+    if (kur && examplesOpen) {
+      setExamplesOpen(false);
+      showToast(tr.embed.kur.locked, 'info');
+    }
+  }, [kur, examplesOpen, showToast]);
+  const kurBar = kur ? <KurBar onCheck={checkKur} touch={touchUi} /> : null;
+  const kurPanel = kur && kurResult ? <KurResult result={kurResult} onClose={() => setKurResult(null)} touch={touchUi} /> : null;
   /** Gömülü görünümde "Simülatörde aç": o anki devre, tam uygulamada paylaşım bağlantısıyla. */
   const openInSimulator = useMemo(() => (embed ? shareUrl(doc, new URL(import.meta.env.BASE_URL, window.location.origin).href.replace(/\/?$/, '/')) : ''), [embed, doc]);
   /** Zincirle ekle (telefon): Parça ekle sayfası açıkken seçili parçanın boştaki ilk ucu. */
@@ -1768,7 +1847,7 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
       desk={!phone && !tablet}
       onPartPlaced={rememberPart}
       onUnexpectedLink={warnUnexpectedLink}
-      onExamples={() => setExamplesOpen(true)}
+      {...(kur ? {} : { onExamples: () => setExamplesOpen(true) })}
       issues={issues}
       issuePins={issuePins}
       nodeLabels={nodeLabels}
@@ -2153,7 +2232,7 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
     </>
   );
 
-  const examplesDialog = examplesOpen && (
+  const examplesDialog = examplesOpen && !kur && (
     <ExamplesDialog
       phone={phone}
       settings={settings}
@@ -2397,6 +2476,7 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
       return (
         <div className="app-root flex flex-col overflow-hidden bg-panel-2" style={{ paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}>
           {skipLink}
+          {kurBar}
           <PhoneHeader
             title={circuitTitle}
             status={sim.status}
@@ -2406,7 +2486,7 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
             circuitOpen={modal === 'file' || modal === 'share'}
             moreOpen={modal === 'more'}
             onCircuit={() => setModal('file')}
-            onExamples={() => setExamplesOpen(true)}
+            {...(kur ? {} : { onExamples: () => setExamplesOpen(true) })}
             undo={{
               can: state.past.length > 0,
               run: () => {
@@ -2478,6 +2558,7 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
           {boardSchema && <SchematicDialog doc={doc} connectivity={connectivity} settings={settings} overlay={sessionMarks(doc, boardSession)} touch onClose={() => setBoardSchema(false)} />}
           {modals}
           {overlays}
+          {kurPanel}
           <Toast toast={toast} offset={sheetHeight + 12} onDone={hideToast} />
         </div>
       );
@@ -2553,6 +2634,7 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
       <div className="app-root flex flex-col overflow-hidden bg-panel-2" style={{ paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}>
         {skipLink}
         {fileInput}
+        {kurBar}
         {wiring ? (
           <WiringHeader step={connect.start ? 2 : 1} text={wiringText} onDone={() => setConnect(null)} />
         ) : (
@@ -2565,7 +2647,7 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
             circuitOpen={modal === 'file' || modal === 'share'}
             moreOpen={modal === 'more'}
             onCircuit={() => setModal('file')}
-            onExamples={() => setExamplesOpen(true)}
+            {...(kur ? {} : { onExamples: () => setExamplesOpen(true) })}
             onMore={() => setModal('more')}
           />
         )}
@@ -2645,6 +2727,7 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
         {modals}
         {taskDialogEl}
         {overlays}
+        {kurPanel}
         {/* Alttaki çubuk 76 px (güvenli alan Toast'ta ayrıca eklenir). */}
         {!inlineToast && <Toast toast={toast} offset={wiring ? 92 : analysis.open ? 92 : addSheet ? (side ? 12 : sheetHeight + 12) : layout.landscape ? 68 : 88} onDone={hideToast} />}
       </div>
@@ -2657,6 +2740,7 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
     <TouchUi.Provider value={tablet}>
       <div className="app-root flex flex-col overflow-hidden">
         {skipLink}
+        {kurBar}
         <DeskTopBar
           title={circuitTitle}
           status={sim.status}
@@ -2683,7 +2767,7 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
           onKarta={() => setKartaOpen(true)}
           onSchematic={() => setSchematicOpen(true)}
           onTask={() => setTaskDialog(true)}
-          onExamples={() => setExamplesOpen(true)}
+          {...(kur ? {} : { onExamples: () => setExamplesOpen(true) })}
           analysisOpen={analysis.open}
           onAnalysis={() => analysis.setOpen(!analysis.open)}
           onShortcuts={() => setHelpTab('keys')}
@@ -2853,6 +2937,7 @@ export default function Simulator({ embed: embedPage = false }: { embed?: boolea
         {recentDialog}
         {taskDialogEl}
         {overlays}
+        {kurPanel}
         <Toast toast={toast} onDone={hideToast} />
       </div>
     </TouchUi.Provider>

@@ -2,6 +2,8 @@
 // adıyla (?ornek=rc-dolma), kendi devresi # kısmında sıkıştırılmış (#d=…, paylaşım bağlantısı gibi).
 // Gömülü görünüm hiçbir şeyi kaydetmez: tarayıcıdaki otomatik kayda dokunmaz.
 
+import type { DevreSonucu } from './devreKarsilastir';
+import { parseDoc, serializeDoc } from './serialize';
 import { encodeDoc } from './share';
 import type { CircuitDoc } from './types';
 
@@ -59,6 +61,74 @@ export function embedSrc(pageUrl: string, options: EmbedOptions, source: { reado
   }
   const query = q.length > 0 ? `?${q.join('&')}` : '';
   return 'doc' in source ? `${base}${query}#d=${encodeDoc(source.doc)}` : `${base}${query}`;
+}
+
+// --- Kur ve kontrol et (sınav provası): /embed/?kur=<ornek-kimligi> ----------------------------------
+// Tezgâh boş ve düzenlenebilir başlar; "Kontrol et" kurulan devreyi föy örneğiyle karşılaştırır
+// (model/devreKarsilastir.ts) ve sonucu üst sayfaya postMessage ile bildirir.
+
+export const KUR_PARAM = 'kur';
+export const KUR_SOURCE = 'devre-simulatoru';
+
+/** Adresteki `kur` parametresi (örnek kimliği; geçerli olup olmadığına bakılmaz). */
+/** `degerler=0`: kur modunda parça değerleri denetlenmez (tasarım deneyleri). */
+export function parseKurDegerler(search: string): boolean {
+  return new URLSearchParams(search).get('degerler') !== '0';
+}
+
+export function parseKurParam(search: string): string | null {
+  const v = new URLSearchParams(search).get(KUR_PARAM);
+  return v === null || v === '' ? null : v;
+}
+
+/** Kur modunda ayarlar: tam görünüm (bütün düzenleme araçları) ve düzenlenebilir; devre adresten gelmez. */
+export function kurOptions(options: EmbedOptions & { readonly example: string | null }): EmbedOptions & { readonly example: string | null } {
+  return { ...options, example: null, view: 'tam', readOnly: false };
+}
+
+/** Kurulan devrenin sessionStorage anahtarı. */
+export const kurStorageKey = (example: string): string => `kur:${example}`;
+
+type KurStorage = Pick<Storage, 'getItem' | 'setItem'>;
+
+/**
+ * Kur modunun kurulu devresi sayfa yenilenince kaybolmasın diye sessionStorage'da tutulur. Bu, gömülü
+ * görünümün "hiçbir şey kaydetmez" kuralına bilinçli istisnadır: yalnız bu modda, yalnız sessionStorage'da
+ * (sekme kapanınca silinir) ve `kur:<örnek>` anahtarıyla; tarayıcının asıl otomatik kaydına dokunulmaz.
+ */
+export function loadKurDoc(storage: KurStorage, example: string): CircuitDoc | null {
+  try {
+    const raw = storage.getItem(kurStorageKey(example));
+    return raw ? parseDoc(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveKurDoc(storage: KurStorage, example: string, doc: CircuitDoc): void {
+  try {
+    storage.setItem(kurStorageKey(example), serializeDoc(doc));
+  } catch {
+    // Depolama kapalı ya da dolu: devre yalnızca bu açılışta kalır.
+  }
+}
+
+export interface KurMessage {
+  readonly kaynak: typeof KUR_SOURCE;
+  readonly tip: 'hazir' | 'kontrol';
+  readonly ornek: string;
+  readonly dogru?: boolean;
+  readonly hatalar?: readonly string[];
+}
+
+export const hazirMesaji = (ornek: string): KurMessage => ({ kaynak: KUR_SOURCE, tip: 'hazir', ornek });
+export const kontrolMesaji = (ornek: string, sonuc: DevreSonucu): KurMessage => ({ kaynak: KUR_SOURCE, tip: 'kontrol', ornek, dogru: sonuc.dogru, hatalar: sonuc.hatalar });
+
+/** Üst sayfadan gelen komut: `{ tip: 'kontrol-et' }` ya da `{ tip: 'temizle' }`; başka her şey null. */
+export function parseKurCommand(data: unknown): 'kontrol-et' | 'temizle' | null {
+  if (typeof data !== 'object' || data === null) return null;
+  const tip = (data as { tip?: unknown }).tip;
+  return tip === 'kontrol-et' || tip === 'temizle' ? tip : null;
 }
 
 /** Sayfaya yapıştırılacak iframe kodu (tasarımdaki biçim: N7). */

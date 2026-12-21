@@ -1,0 +1,65 @@
+// Kur ve kontrol et (gömülü mod, ?kur=): adres parametresi, kur ayarları, sessionStorage'daki kurulu devre,
+// üst sayfayla mesajlaşma. Olağan gömülü görünümün (?ornek=) ayarları değişmez.
+
+import { describe, expect, it } from 'vitest';
+import { exampleDoc } from '../src/examples';
+import { DEFAULT_EMBED, hazirMesaji, kontrolMesaji, kurOptions, kurStorageKey, loadKurDoc, parseEmbedParams, parseKurCommand, parseKurParam, saveKurDoc } from '../src/model/embed';
+import { devreKarsilastir } from '../src/model/devreKarsilastir';
+
+function fakeStorage() {
+  const store = new Map<string, string>();
+  return {
+    store,
+    getItem: (key: string): string | null => store.get(key) ?? null,
+    setItem: (key: string, value: string): void => {
+      store.set(key, value);
+    },
+  };
+}
+
+describe('Gömülü kur modu', () => {
+  it('?kur= okunur; olağan gömülü ayarlar etkilenmez', () => {
+    expect(parseKurParam('?kur=seri-kirpici')).toBe('seri-kirpici');
+    expect(parseKurParam('?ornek=rc-dolma')).toBeNull();
+    expect(parseKurParam('?kur=')).toBeNull();
+    expect(parseEmbedParams('?kur=seri-kirpici')).toEqual({ ...DEFAULT_EMBED, readOnly: false, example: null });
+    expect(parseEmbedParams('?ornek=rc-dolma&salt-okunur=1')).toEqual({ ...DEFAULT_EMBED, example: 'rc-dolma' });
+  });
+
+  it('kur ayarları: tam görünüm, düzenlenebilir, devre adresten gelmez', () => {
+    const o = kurOptions(parseEmbedParams('?kur=seri-kirpici&salt-okunur=1&ornek=rc-dolma'));
+    expect(o.view).toBe('tam');
+    expect(o.readOnly).toBe(false);
+    expect(o.example).toBeNull();
+  });
+
+  it('kurulan devre sessionStorage’da kur:<örnek> anahtarıyla saklanır ve geri okunur', () => {
+    const storage = fakeStorage();
+    const doc = exampleDoc('seri-kirpici')!;
+    expect(loadKurDoc(storage, 'seri-kirpici')).toBeNull();
+    saveKurDoc(storage, 'seri-kirpici', doc);
+    expect([...storage.store.keys()]).toEqual(['kur:seri-kirpici']);
+    expect(kurStorageKey('seri-kirpici')).toBe('kur:seri-kirpici');
+    const back = loadKurDoc(storage, 'seri-kirpici')!;
+    expect(back.parts.map((p) => p.label)).toEqual(doc.parts.map((p) => p.label));
+    expect(devreKarsilastir(doc, back).dogru).toBe(true);
+    storage.store.set('kur:seri-kirpici', '{bozuk');
+    expect(loadKurDoc(storage, 'seri-kirpici')).toBeNull();
+  });
+
+  it('üst sayfaya giden ve gelen mesajlar', () => {
+    expect(hazirMesaji('seri-kirpici')).toEqual({ kaynak: 'devre-simulatoru', tip: 'hazir', ornek: 'seri-kirpici' });
+    expect(kontrolMesaji('seri-kirpici', { dogru: false, hatalar: ['D1 ters bağlı'] })).toEqual({
+      kaynak: 'devre-simulatoru',
+      tip: 'kontrol',
+      ornek: 'seri-kirpici',
+      dogru: false,
+      hatalar: ['D1 ters bağlı'],
+    });
+    expect(parseKurCommand({ tip: 'kontrol-et' })).toBe('kontrol-et');
+    expect(parseKurCommand({ tip: 'temizle' })).toBe('temizle');
+    expect(parseKurCommand({ tip: 'baska' })).toBeNull();
+    expect(parseKurCommand('kontrol-et')).toBeNull();
+    expect(parseKurCommand(null)).toBeNull();
+  });
+});

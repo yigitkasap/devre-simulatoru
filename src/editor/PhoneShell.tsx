@@ -34,7 +34,8 @@ export interface PhoneHeaderProps {
   readonly circuitOpen: boolean;
   readonly moreOpen: boolean;
   readonly onCircuit: () => void;
-  readonly onExamples: () => void;
+  /** Yoksa (Kur ve kontrol et kipi: referans sızmasın) Örnekler düğmesi gösterilmez. */
+  readonly onExamples?: () => void;
   readonly onMore: () => void;
   /** Tahtada kur: Geri al üst çubukta (yalnızca Kur kipinde). */
   readonly undo?: { readonly can: boolean; readonly run: () => void };
@@ -78,9 +79,11 @@ export function PhoneHeader(props: PhoneHeaderProps) {
             <Icon name="undo" />
           </button>
         )}
-        <button type="button" onClick={props.onExamples} aria-label={tr.examples.button} className={iconButton}>
-          <Icon name="book" />
-        </button>
+        {props.onExamples && (
+          <button type="button" onClick={props.onExamples} aria-label={tr.examples.button} className={iconButton}>
+            <Icon name="book" />
+          </button>
+        )}
         <button type="button" onClick={props.onMore} aria-haspopup="dialog" aria-expanded={props.moreOpen} aria-label={tr.phone.more} className={iconButton}>
           <Icon name="more" />
         </button>

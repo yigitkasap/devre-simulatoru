@@ -496,7 +496,8 @@ export interface DeskTopBarProps {
   readonly onSchematic: () => void;
   /** Görev oluştur (C1, N6). */
   readonly onTask: () => void;
-  readonly onExamples: () => void;
+  /** Yoksa (Kur ve kontrol et kipi: referans sızmasın) Örnekler düğmesi gösterilmez. */
+  readonly onExamples?: () => void;
   /** Analiz çekmecesi (grafik, tablo, eğri izleyici, Bode): açık mı, aç / kapat. */
   readonly analysisOpen: boolean;
   readonly onAnalysis: () => void;
@@ -651,10 +652,12 @@ export function DeskTopBar(props: DeskTopBarProps) {
       </div>
       {props.view && <ViewSwitch mode={props.view.mode} onChange={props.view.onChange} touch={touch} />}
       <div className="flex min-w-0 flex-1 basis-0 items-center justify-end gap-1">
-        <button type="button" onClick={props.onExamples} aria-label={tr.examples.button} title={tr.examples.button} className={`${textTool} text-ink hover:bg-panel-2`}>
-          <Icon name="book" className="h-4 w-4 shrink-0" />
-          <span className="max-mid:hidden">{tr.examples.button}</span>
-        </button>
+        {props.onExamples && (
+          <button type="button" onClick={props.onExamples} aria-label={tr.examples.button} title={tr.examples.button} className={`${textTool} text-ink hover:bg-panel-2`}>
+            <Icon name="book" className="h-4 w-4 shrink-0" />
+            <span className="max-mid:hidden">{tr.examples.button}</span>
+          </button>
+        )}
         <button
           type="button"
           aria-pressed={props.analysisOpen}
