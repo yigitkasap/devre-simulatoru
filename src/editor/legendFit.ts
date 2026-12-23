@@ -5,7 +5,7 @@
 import type { Box } from '../model/catalog';
 import { partBounds } from '../model/geometry';
 import { GRID, type CircuitDoc } from '../model/types';
-import { METER_DISPLAY, meterDisplayRect } from './PartView';
+import { METER_DISPLAY, meterDisplayRect, partTextBoxes } from './PartView';
 import { fitView, readableFit, type View } from './view';
 
 /** Ekran dikdörtgeni (px, tuvalin sol üst köşesine göre). */
@@ -37,6 +37,37 @@ export function circuitShapes(doc: CircuitDoc): CircuitShapes {
     }
   }
   return { boxes, segments };
+}
+
+/**
+ * Çizilen her şeyin kutusu (ızgara birimi): parçalar, ölçü ekranları, yazılar ve kablolar. Sığdırmanın kenar payı
+ * bunun içinde değildir. `measure`: 11 px yazının genişliği (px).
+ */
+export function drawnBounds(doc: CircuitDoc, flipped: ReadonlySet<string>, measure?: (text: string) => number): Box | null {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  const add = (b: Box) => {
+    x0 = Math.min(x0, b.x);
+    y0 = Math.min(y0, b.y);
+    x1 = Math.max(x1, b.x + b.w);
+    y1 = Math.max(y1, b.y + b.h);
+  };
+  for (const part of doc.parts) {
+    const flip = flipped.has(part.id);
+    add(partBounds(part));
+    if (METER_DISPLAY.has(part.type)) add(meterDisplayRect(part, flip));
+    partTextBoxes(part, flip, measure).forEach(add);
+  }
+  for (const wire of doc.wires) for (const p of wire.points) add({ x: p.x, y: p.y, w: 0, h: 0 });
+  return x0 === Infinity ? null : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+/** Kutunun bir kısmı tuvalin dışında mı (1 px'e kadar taşma sayılmaz). */
+export function boxOverflows(box: Box, view: View, width: number, height: number): boolean {
+  const g = GRID * view.scale;
+  return box.x * g + view.x < -1 || box.y * g + view.y < -1 || (box.x + box.w) * g + view.x > width + 1 || (box.y + box.h) * g + view.y > height + 1;
 }
 
 /** Devrenin bir parçası ya da kablosu, verilen görünümde ekran dikdörtgenine (pad px payla) değiyor mu. */

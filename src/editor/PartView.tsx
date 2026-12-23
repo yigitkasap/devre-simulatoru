@@ -311,13 +311,16 @@ const CHAR_W = 6.4;
 const TEXT_ASCENT = 8.5;
 const TEXT_H = 11.5;
 
-/** Parçanın tuvaldeki yazılarının kutuları (ızgara birimi; harf sayısından yaklaşık genişlik). */
-export function partTextBoxes(part: Part, displayFlip: boolean): Box[] {
+/**
+ * Parçanın tuvaldeki yazılarının kutuları (ızgara birimi). Genişlik harf sayısından yaklaşık; `measure` (11 px
+ * yazının px genişliği) verilirse gerçek genişlik.
+ */
+export function partTextBoxes(part: Part, displayFlip: boolean, measure: (text: string) => number = (t) => t.length * CHAR_W): Box[] {
   const def = CATALOG[part.type];
   const { anchor, nameX, nameY, valueY, noteY } = labelLayout(part, displayFlip);
   const isMeter = METER_DISPLAY.has(part.type);
   const box = (text: string, x: number, baseline: number, scale = 1): Box => {
-    const w = text.length * CHAR_W * scale;
+    const w = measure(text) * scale;
     const left = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
     return { x: part.x + left / GRID, y: part.y + (baseline - TEXT_ASCENT * scale) / GRID, w: w / GRID, h: (TEXT_H * scale) / GRID };
   };

@@ -70,7 +70,8 @@ import { SymbolIcon } from './symbols';
 import type { Settings } from './settings';
 import { EMPTY_SELECTION, segmentSelection, type EditorAction, type Selection, type Tool } from './state';
 import { MIN_ANIMATED_CURRENT, type SimFrame } from './useSimulation';
-import { circuitShapes, fitAvoiding, phoneCornerRect, readableAvoiding, type Rect } from './legendFit';
+import { boxOverflows, circuitShapes, drawnBounds, fitAvoiding, phoneCornerRect, readableAvoiding, type Rect } from './legendFit';
+import { textWidth } from './analysis/chartText';
 import { clampScale, fitView, PHONE_READABLE_SCALE, screenToGrid, snap, zoomAt, type View } from './view';
 
 /** Simülasyon sırasında tıklanınca (ya da basılı tutulunca) kullanılan parçalar: imleç el olur. */
@@ -1932,16 +1933,6 @@ export function Canvas({
   // Telefonda uzaklaşınca (okunur yakınlığın, %90'ın altında) değerler ve uç halkaları gizlenir; seçili parçada
   // görünür.
   const lod = phone !== null && view.scale < PHONE_READABLE_SCALE - 1e-6;
-  // Devrenin bir kısmı tuvalin dışında (okunur yakınlıkta açılan büyük devre): telefonda Sığdır düğmesi görünür.
-  const bounds = useMemo(() => docBounds(doc), [doc]);
-  const overflowing =
-    phone !== null &&
-    bounds !== null &&
-    size.width > 0 &&
-    (bounds.x * GRID * view.scale + view.x < -2 ||
-      bounds.y * GRID * view.scale + view.y < -2 ||
-      (bounds.x + bounds.w) * GRID * view.scale + view.x > size.width + 2 ||
-      (bounds.y + bounds.h) * GRID * view.scale + view.y > size.height + 2);
   const bagla = phone?.mode === 'bagla';
   const hint: CanvasHint =
     simActive && tool.kind === 'select' && interaction.kind === 'idle'
@@ -1971,6 +1962,10 @@ export function Canvas({
     if (!METER_DISPLAY.has(part.type)) continue;
     if (meterFlips?.get(part.id) ?? meterFlipped(part, doc.parts.filter((p) => p.id !== part.id).map((p) => partBounds(p)))) displayFlips.add(part.id);
   }
+  // Çizimin bir kısmı tuvalin dışında (okunur yakınlıkta açılan büyük devre): telefonda Sığdır düğmesi görünür.
+  // Yazılar gerçek genişliğiyle ölçülür; sığdırmanın kenar payı taşma sayılmaz.
+  const drawn = phone && size.width > 0 ? drawnBounds(doc, displayFlips, (t) => textWidth(t, 11, 'sans')) : null;
+  const overflowing = drawn !== null && boxOverflows(drawn, view, size.width, size.height);
 
   const highlightTone = highlight?.severity === 'error' || highlight?.severity === 'warning' ? highlight.severity : 'selected';
   const toneOf = (id: string): PartTone =>
